@@ -1,3 +1,4 @@
+import collections
 import pathlib 
 
 
@@ -8,6 +9,10 @@ obbvb
 roygbv
 vbgyor
 vvvvvv
+rybryb
+vrvbvg
+groovyyoyo
+roygbvroygbvroygbv
 """.strip()
 
 
@@ -26,7 +31,7 @@ class Waypoints:
         self.pattern = pattern
         self.n = len(pattern)
 
-    def __get__(self, index):
+    def __getitem__(self, index):
         return self.pattern[index % self.n]
 
 class Robot:
@@ -36,7 +41,7 @@ class Robot:
         self.location = 0
         self.distance_traveled = 0
 
-    def run_analysis(self, *, debug=False):
+    def follow_instructions(self, *, debug=False):
         for instruction in list(self.instructions):
             next_location = str.find(self.waypoints.pattern, instruction)
             if next_location == self.location:
@@ -47,12 +52,28 @@ class Robot:
                 print(f"robot travels distance {distance} to next {instruction} waypoint")
             self.distance_traveled += distance
             self.location = next_location
-    
+
+    def rearranged_instructions(self, *, debug=False):
+        count_instructions = collections.Counter(self.instructions)
+        new_instructions = str()
+        for location in self.waypoints.pattern[0] + self.waypoints.pattern[:0:-1]:
+            new_instructions += location * count_instructions[location]
+        if debug:
+            print(f"rearranged instructions: {new_instructions}")
+        return(new_instructions)
+
+    def run_analysis(self, *, debug=False):
+        self.follow_instructions(debug=debug)
+        new_instructions = self.rearranged_instructions(debug=debug)
+        hypothetical_robot = Robot(new_instructions, waypoints_pattern=self.waypoints.pattern)
+        hypothetical_robot.follow_instructions(debug=debug)
+        self.hypothetical_distance_traveled = hypothetical_robot.distance_traveled
+
     def get_answer1(self, *, debug=False):
         return self.distance_traveled
 
     def get_answer2(self, *, debug=False):
-        return None
+        return self.hypothetical_distance_traveled
     
     def get_answers(self, *, debug=False):
         answer1 = self.get_answer1(debug=debug)
