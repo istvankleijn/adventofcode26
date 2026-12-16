@@ -18,7 +18,8 @@ def read_file(day: int):
     return(lines)
 
 def parse(lines, *, debug=False):
-    return Robot(lines[0])
+    instructions="".join(line.strip() for line in lines)
+    return Robot(instructions)
 
 class Waypoints:
     def __init__(self, pattern):
