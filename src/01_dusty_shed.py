@@ -40,21 +40,22 @@ def parse(lines, *, debug=False):
     ids = list()
     for line in lines:
         ids.append(line.strip())
-    return GizmoList(ids=ids)
+    return AllTheThingsList(ids=ids)
 
-class GizmoList:
+class AllTheThingsList:
     def __init__(self, ids):
         self.ids = ids
     
     def run_analysis(self, *, debug=False):
         id_counts = collections.Counter(self.ids)
         self.most_common_ids = id_counts.most_common(3)
+        self.least_common_ids = id_counts.most_common()[-3::]
     
     def get_answer1(self, *, debug=False):
         return math.prod(int(id) for id, count in self.most_common_ids)
 
     def get_answer2(self, *, debug=False):
-        return None
+        return math.prod(int(id) for id, count in self.least_common_ids)
     
     def get_answers(self, *, debug=False):
         answer1 = self.get_answer1(debug=debug)
