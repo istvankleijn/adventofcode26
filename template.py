@@ -3,16 +3,6 @@ import pathlib
 
 DAY = 0
 
-test_input = """
-
-""".strip()
-
-
-def read_file(day: int):
-    file = pathlib.Path("data") / f"{day:02}.txt"
-    with open(file, "r") as handle:
-        lines = handle.readlines()
-    return(lines)
 
 def parse(lines, *, debug=False):
     return Object()
@@ -36,17 +26,44 @@ class Object:
         return answer1, answer2
 
 
-def test():
-    lines = test_input.splitlines()
-    object = parse(lines, debug=True)
-    object.run_analysis(debug=True)
-    test1, test2 = object.get_answers(debug=True)
-    print(f"Test 1: {test1}\nTest 2: {test2}")
+def read_tests(*, debug=False):
+    file = pathlib.Path("tests") / f"{DAY:02}.txt"
+    tests = list()
+    with open(file, "r") as handle:
+        test = str()
+        while (line := handle.readline()):
+            if line == "\n":
+                tests.append(test)
+                test = str()
+                continue
+            test += line
+    return tests
+
+def read_data(day: int):
+    file = pathlib.Path("data") / f"{day:02}.txt"
+    with open(file, "r") as handle:
+        lines = handle.readlines()
+    return(lines)
+
+def process(lines, *, debug=False):
+    object = parse(lines, debug=debug)
+    object.run_analysis(debug=debug)
+    answer1, answer2 = object.get_answers(debug=debug)
+    print(f"Answer 1: {answer1}\nAnswer 2: {answer2}")
+    return answer1, answer2
+
+def test(*, debug=True):
+    print(f"Running tests for day {DAY}")
+    tests = read_tests(debug=debug)
+    if debug:
+        print(f"Read {len(tests)} tests")
+    for test_input in tests:
+        print(f"Running test:\n{test_input}")
+        lines = test_input.splitlines()
+        process(lines, debug=debug)
 
 if __name__ == "__main__":
     test()
-    lines = read_file(DAY)
-    object = parse(lines)
-    object.run_analysis()
-    answer1, answer2 = object.get_answers()
-    print(f"Answer 1: {answer1}\nAnswer 2: {answer2}")
+    print(f"Running main analysis for day {DAY}")
+    lines = read_data(DAY)
+    process(lines, debug=False)
