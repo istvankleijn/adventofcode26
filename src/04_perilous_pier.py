@@ -24,21 +24,23 @@ class DamagedBarcodes:
 
     @classmethod
     def find_best_pattern(cls, barcode: str, debug=False):
-        if "?" not in barcode:
-            if debug:
-                print(f"Barcode {barcode} has no '?'")
-            return cls.find_best_pattern_legible(barcode, debug=debug)
-        if debug:
-            print(f"Barcode {barcode} has '?', generating barcodes...")
         unique_colours = "".join(set(barcode) - {"?"})
         if unique_colours == "":
             unique_colours = "y"
         possible_barcodes = collections.deque([barcode])
-        patterns = set()
+        best_pattern = barcode.replace("?", unique_colours[0])
+        best_pattern_length = len(best_pattern)
         while possible_barcodes:
             considered_barcode = possible_barcodes.popleft()
             if "?" not in considered_barcode:
-                patterns.add(cls.find_best_pattern_legible(considered_barcode, debug=debug))
+                test_pattern = cls.find_best_pattern_legible(
+                    considered_barcode, 
+                    max_length=best_pattern_length, 
+                    debug=debug
+                )
+                if len(test_pattern) < best_pattern_length:
+                    best_pattern = test_pattern
+                    best_pattern_length = len(best_pattern)
                 continue
             for i, char in enumerate(considered_barcode):
                 if char == "?":
@@ -46,14 +48,13 @@ class DamagedBarcodes:
                         suggestion = considered_barcode[:i] + colour + considered_barcode[i+1:]
                         if suggestion not in possible_barcodes:
                             possible_barcodes.append(suggestion)
-        best_pattern = min(patterns, key=len)
         if debug:
             print(f"Best pattern for barcode {barcode} is {best_pattern} with length {len(best_pattern)}")
         return best_pattern
 
     @classmethod
-    def find_best_pattern_legible(cls, barcode: str, debug=False):
-        for pattern_length in range(1, len(barcode) + 1):
+    def find_best_pattern_legible(cls, barcode: str, max_length: int, debug=False):
+        for pattern_length in range(1, min(max_length, len(barcode) + 1)):
             pattern = barcode[:pattern_length]
             if cls.matches(pattern, barcode, debug=debug):
                 if debug:
